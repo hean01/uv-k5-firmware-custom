@@ -42,6 +42,9 @@ ENABLE_BLMIN_TMP_OFF          ?= 0
 ENABLE_SCAN_RANGES            ?= 1
 ENABLE_DIGITAL_MODULATION     ?= 0
 
+#----- DISABLE FOR SIZE ----
+DISABLE_WELCOME_SCREEN        ?= 0
+
 # ---- DEBUGGING ----
 ENABLE_AM_FIX_SHOW_DATA       ?= 0
 ENABLE_AGC_SHOW_DATA          ?= 0
@@ -381,7 +384,9 @@ endif
 ifeq ($(ENABLE_DIGITAL_MODULATION),1)
 	CFLAGS  += -DENABLE_DIGITAL_MODULATION
 endif
-
+ifeq ($(DISABLE_WELCOME_SCREEN),1)
+	CFLAGS  += -DDISABLE_WELCOME_SCREEN
+endif
 LDFLAGS =
 LDFLAGS += -z noexecstack -mcpu=cortex-m0 -nostartfiles -Wl,-T,firmware.ld -Wl,--gc-sections
 

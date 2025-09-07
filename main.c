@@ -160,7 +160,9 @@ void Main(void)
 	}
 	else
 	{
+#ifndef DISABLE_WELCOME_SCREEN
 		UI_DisplayWelcome();
+#endif
 
 		BACKLIGHT_TurnOn();
 

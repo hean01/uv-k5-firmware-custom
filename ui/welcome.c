@@ -39,6 +39,7 @@ void UI_DisplayReleaseKeys(void)
 	ST7565_BlitFullScreen();
 }
 
+#ifndef DISABLE_WELCOME_SCREEN
 void UI_DisplayWelcome(void)
 {
 	char WelcomeString0[16];
@@ -75,3 +76,4 @@ void UI_DisplayWelcome(void)
 		ST7565_BlitFullScreen();
 	}
 }
+#endif

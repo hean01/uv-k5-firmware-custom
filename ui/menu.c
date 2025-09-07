@@ -86,7 +86,9 @@ const t_menu_item MenuList[] =
 	MENU_ENTRY("MicBar", VOICE_ID_INVALID,                       MENU_MIC_BAR       ),
 #endif
 	MENU_ENTRY("ChDisp", VOICE_ID_INVALID,                       MENU_MDF           ), // was "MDF"
+#ifndef DISABLE_WELCOME_SCREEN
 	MENU_ENTRY("POnMsg", VOICE_ID_INVALID,                       MENU_PONMSG        ),
+#endif
 	MENU_ENTRY("BatTxt", VOICE_ID_INVALID,                       MENU_BAT_TXT       ),
 	MENU_ENTRY("BackLt", VOICE_ID_INVALID,                       MENU_ABR           ), // was "ABR"
 	MENU_ENTRY("BLMin",  VOICE_ID_INVALID,                       MENU_ABR_MIN       ),
@@ -259,6 +261,7 @@ const char* const gSubMenu_PTT_ID[] =
 	"APOLLO\nQUINDAR"
 };
 
+#ifndef DISABLE_WELCOME_SCREEN
 const char gSubMenu_PONMSG[][8] =
 {
 	"FULL",
@@ -266,6 +269,7 @@ const char gSubMenu_PONMSG[][8] =
 	"VOLTAGE",
 	"NONE"
 };
+#endif
 
 const char gSubMenu_ROGER[][6] =
 {
@@ -788,11 +792,11 @@ void UI_DisplayMenu(void)
 				memcpy(String, Contact, 8);
 			break;
 #endif
-
+#ifndef DISABLE_WELCOME_SCREEN
 		case MENU_PONMSG:
 			strcpy(String, gSubMenu_PONMSG[gSubMenuSelection]);
 			break;
-
+#endif
 		case MENU_ROGER:
 			strcpy(String, gSubMenu_ROGER[gSubMenuSelection]);
 			break;

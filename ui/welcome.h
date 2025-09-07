@@ -18,7 +18,9 @@
 #define UI_WELCOME_H
 
 void UI_DisplayReleaseKeys(void);
+#ifndef DISABLE_WELCOME_SCREEN
 void UI_DisplayWelcome(void);
+#endif
 
 #endif
 

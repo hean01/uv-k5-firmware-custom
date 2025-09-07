@@ -43,6 +43,7 @@ extern BEEP_Type_t       gBeepToPlay;
 
 void AUDIO_PlayBeep(BEEP_Type_t Beep);
 
+#ifdef ENABLE_VOICE
 enum
 {
 	VOICE_ID_CHI_BASE = 0x10U,
@@ -132,6 +133,7 @@ enum VOICE_ID_t
 };
 
 typedef enum VOICE_ID_t  VOICE_ID_t;
+#endif
 	
 static inline void AUDIO_AudioPathOn(void) {
 	GPIO_SetBit(&GPIOC->DATA, GPIOC_PIN_AUDIO_PATH);

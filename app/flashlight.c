@@ -4,63 +4,41 @@
 #include "bsp/dp32g030/gpio.h"
 
 #include "flashlight.h"
+uint32_t _patterns[] = {
+    0, // Off
+    0b10011000000000000000000000000000, // Decoy
+    0b11111111111111111111111111111111, // Constant
+    0b10101001110011100111001010100000, // SOS
+};
 
-enum FlashlightMode_t  gFlashLightState;
+uint8_t _sliceCounter = 0;
+uint8_t _currentStep = 1;
+uint8_t _currentPattern = 0;
 
-void FlashlightTimeSlice()
-{
-	if (gFlashLightState == FLASHLIGHT_BLINK && (gFlashLightBlinkCounter & 15u) == 0) {
-		GPIO_FlipBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
-		return;
-	}
+// Called with a ~10ms intevall in the app main loop
+// let scale up with x10 to ~100ms per frame
+void FlashlightTimeSlice() {
+    if (_currentPattern == 0)
+        return;
 
-	if (gFlashLightState == FLASHLIGHT_SOS) {
-		const uint16_t u = 15;
-		static uint8_t c;
-		static uint16_t next;
+    _sliceCounter = (_sliceCounter + 1) % 10;
+    if (_sliceCounter != 0)
+        return;
 
-		if (gFlashLightBlinkCounter - next > 7 * u) {
-			c = 0;
-			next = gFlashLightBlinkCounter + 1;
-			return;
-		}
+    if (((_patterns[_currentPattern] >> (31 - _currentStep)) & 1) == 1)
+		GPIO_SetBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
+    else
+		GPIO_ClearBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
 
-		if (gFlashLightBlinkCounter == next) {
-			if (c==0) {
-				GPIO_ClearBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
-			} else {
-				GPIO_FlipBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
-			}
-
-			if (c >= 18) {
-				next = gFlashLightBlinkCounter + 7 * u;
-				c = 0;
-			} else if(c==7 || c==9 || c==11) {
-				next = gFlashLightBlinkCounter + 3 * u;
-			} else {
-				next = gFlashLightBlinkCounter + u;
-			}
-			c++;
-		}
-	}
+    _currentStep = (_currentStep + 1) % 32;
 }
 
 void ACTION_FlashLight(void)
 {
-	switch (gFlashLightState) {
-		case FLASHLIGHT_OFF:
-			gFlashLightState++;
-			GPIO_SetBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
-			break;
-		case FLASHLIGHT_ON:
-		case FLASHLIGHT_BLINK:
-			gFlashLightState++;
-			break;
-		case FLASHLIGHT_SOS:
-		default:
-			gFlashLightState = 0;
-			GPIO_ClearBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
-	}
+    _currentStep = 0;
+    _currentPattern = (_currentPattern + 1) % (sizeof(_patterns) / sizeof(uint32_t));
+    if (_currentPattern == 0)
+		GPIO_ClearBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
 }
 
 #endif
